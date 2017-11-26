@@ -150,3 +150,52 @@ Object2
    footer : uint32 : 0x04030201;
 }
 ```
+
+## Padding / reserved fields
+A lot of protocols contain fields that are not used. Either for padding, or to reserve space for future extension. This is handled in the grammar by not naming a field.
+
+```
+SomeObject
+{
+   field1 : int32;
+   uin16; // Reserved field
+   field3 : float64;
+}
+```
+
+## Flags 
+Flags (single bit fields) are supported by using the bool type
+
+```
+SomeObject
+{
+   field1 : int32;
+   flag1 : bool;
+   flag2 : bool;
+   flag3 : bool;
+   bool[5]; // padding to get back to 8 bit alignment
+   field3 : float64;
+}
+```
+
+## Enumerations
+Enumerations are defined much like embedded objects:
+
+```
+SomeEnumeration : Enum16
+{
+   enum_value_one = 0,
+   enum_value_one = 1,
+   enum_value_one = 2,
+   enum_value_one = 3
+}
+
+SomeObject
+{
+   field1 : int32;
+   field2 : SomeEnumeration;
+   field3 : float64;
+}
+```
+
+The size of the enumeration field is included in the definition.
