@@ -131,7 +131,7 @@ We can also use fixed fields in embedded objects
 Header
 {
    header : uint32 = 0x01020304;
-   message_type : uint8'
+   message_type : uint8;
 }
 
 Object1
