@@ -52,7 +52,7 @@ Object2
 }
 ```
 ## Collections
-Statically size collections
+Statically sized collections
 
 ```
 SomeObject
