@@ -92,3 +92,48 @@ some_object_v2
 The latter would only be worthwhile if there are other reasons to add qualifier fields.
 
 The third option would be to not add version support to the parser, but instead rely on the client of the parser to handle the differences in the protocol. If the protocol versions are backwards compatible, this should be easy to do for the client (simply not use those fields that are not part of the version of the protocol). If the protocol is not backwards compatible, we do not need any special provisions for it in the grammar any way, since we would need specific descriptions for each field of the protocol.
+
+* The grammar does not include a method to indicate the endianness of the data that is being parsed
+
+* We may want some method of including information about fields as is often included in protocol specifications. This information could then be used in the generated parser code as comments for the field getters (or something similar). 
+
+There are a number of ways we can do this.
+Simply adding a string to a field:
+```
+car
+{
+    wheels : uint8 "The number of weeks on the car. Normally four.";
+    top_speed : float32 "The top speed of the vehicle in kilometers per hour";
+    fuel_consumption : float32 "The fuel consumption of the vehicle in kilometers per liter";
+}
+```
+
+Or adding the string as a field property
+```
+car
+{
+    wheels : uint8 <description "The number of weeks on the car. Normally four.">;
+    top_speed : float32 <description "The top speed of the vehicle in kilometers per hour">;
+    fuel_consumption : float32 <description "The fuel consumption of the vehicle in kilometers per liter">;
+}
+```
+
+But there is probably a better way to do this...
+
+* Do we want the parser to be able to handle 'mid stream' data? I don't think parser generators like ANTLR are able to do this, but for these binary protocols this is probably a feature worth having. This would require the data format to include some fixed value fields to determine the start (or at least some arbitrary position) of the message. If we want this, we also have to think about how this affects protocols that do not have fields like this (as is sometimes that case for protocols that rely on the lower level protocols (such as TCP) for 'packetization'.
+
+* We may want to include some validation rules to the grammar. For some fields, we may define a value (e.g. field : <type> = <value>;) that is not required, but expected. In other words, if it does not match, that should not stop parsing, rather issue a warning in the log or something similar.
+Another thing that we could include in the parsing is the validation of checksums. This would require the user to be able to write the validation code as part of the protocol specification. This is something to really think about. One could argue that the method used for checksum validation is part of the protocol and should therefore be part of the protocol description. On the other hand, adding a definition for checksum validation (which could basically be anything the write of the protocol can image) to the grammar can greatly increase the complexity of the grammar.
+A way to include this feature without increasing complexity of the grammer would be to allow the user to write code that is directly inserted into the generated parser code:
+
+some_object_v2
+{
+    field_one : uint32 = 0x01020304;
+    field_two : uint32;
+    size_field : uint16;
+    (...)
+    checksum : uint32 = { std::uint32_t checksum = 0; for ( int i = 0 ; i < size_field ; ++ i) { checksum += data[i]; } return checksum; }
+}
+```
+
+The code written by the user would have to be the body of a method returning the expected value. The method would need to have access to the raw message data. In this example, we used 'data' as a keyword for accessing that data. The downside of this approach is that the protocol description is now tied to the language chosen for the code generation, which is something we typically do not want to do.
