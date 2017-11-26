@@ -104,7 +104,7 @@ Beside ASCII strings we could support other string types (like UTF-8 and UTF-16)
 ## Fixed values
 In order for the parser to distinguish between different objects, the defined objects need to have some distinguishable characteristics. For this we use fixed value:
 
-`
+```
 Object1 
 {
    start_of_message : uint32 = 0x01020304;
@@ -122,7 +122,7 @@ Object2
    (...)
    footer : ascii_string = "footer";
 }
-`
+```
 
 The fixed values are used for two different purposes here: The start and end of message fields allow the parser to detect the start and end of a message in a stream of data. The message_type field allows the parser to distinguish between different messages.
 
