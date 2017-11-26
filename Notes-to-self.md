@@ -126,6 +126,7 @@ But there is probably a better way to do this...
 Another thing that we could include in the parsing is the validation of checksums. This would require the user to be able to write the validation code as part of the protocol specification. This is something to really think about. One could argue that the method used for checksum validation is part of the protocol and should therefore be part of the protocol description. On the other hand, adding a definition for checksum validation (which could basically be anything the write of the protocol can image) to the grammar can greatly increase the complexity of the grammar.
 A way to include this feature without increasing complexity of the grammer would be to allow the user to write code that is directly inserted into the generated parser code:
 
+```
 some_object_v2
 {
     field_one : uint32 = 0x01020304;
