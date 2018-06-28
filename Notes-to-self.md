@@ -138,3 +138,47 @@ some_object_v2
 ```
 
 The code written by the user would have to be the body of a method returning the expected value. The method would need to have access to the raw message data. In this example, we used 'data' as a keyword for accessing that data. The downside of this approach is that the protocol description is now tied to the language chosen for the code generation, which is something we typically do not want to do.
+* How will we handle fields in an encapsulating object that size a collection? For instance:
+```
+SomeObject
+{
+    size_field : uint16;
+    (...)
+    embedded : 
+    {
+        (...)
+        collection : uint16[size_field];
+    }
+}
+```
+This is pretty clear. However, if we don't want to inline we end up with something less obvious:
+```
+Embedded
+{
+    (...)
+    collection : uint16[size_field];
+}
+
+SomeObject
+{
+    size_field : uint16;
+    (...)
+    embedded : Embedded;
+}
+```
+
+Now 'Embedded' reference a field name that doesn't exist in it's scope. It's not a real problem, because at SA time we will know whether or not there is a field in the complete data type with this name, but it does make the code less readable (and therefore potentially more error-prone)
+* How do we handle equal named field in nested structures?
+```
+SomeObject
+{
+    collection_size : uint16;
+    collection : {
+        a : uint32;
+        b : float32;
+        collection_size : uint16;
+        collection : float64[collection_size];
+    }
+}
+```
+Both collection and collection_size are defined in both the encapsulating and the embedded data type. I don't see any potential problems in the reuse of 'collection'. 'collection_size' however, is refered to in the code (as the size field of the inner collection) which introduces ambiguity. We could choose not to allow this, or to use the C-type language approach of shadowing (and warning about the shadowing). 
