@@ -182,3 +182,29 @@ SomeObject
 }
 ```
 Both collection and collection_size are defined in both the encapsulating and the embedded data type. I don't see any potential problems in the reuse of 'collection'. 'collection_size' however, is refered to in the code (as the size field of the inner collection) which introduces ambiguity. We could choose not to allow this, or to use the C-type language approach of shadowing (and warning about the shadowing). 
+
+* Naming of inline objects
+When we define an object inline
+```
+A : {
+   ...;
+   ...;
+   b : {...; ...; ...;}
+}
+```
+the inline object type is not named. The field in A is named 'b', but there is no name for the object itself. When we generate code for the object, it needs a name. My original thought was to deduce the type name from the field name. In this case, the name of the object would be 'B'. However, there are a number of problems with this:
+```
+Tree : {
+   stem : { circomference : f64; color : u8 { light_brown, brown, dark_brown, weird_brown, almost_black}; };
+   number_of_branches : u16;
+   branches : {
+      number_of_leaves : u32;
+      leaves : {
+        color : { green = 0; brown = 1 ; red = 3; yellow = 4; }
+      }[number_of_leaves]
+   }[number_of_branches]
+}
+
+In this example we would get an object names 'Leaves' while 'Leave' would have been a far more logical choice. Also we would get two enumerations with the same name ('Color') in a different scope, which gives us another shadowing issue.
+
+* Should we enforce naming conventions (for instance Upper case for object and enum names and lower case for field names?
